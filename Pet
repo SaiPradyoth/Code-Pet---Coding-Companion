@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CodePet - Your Digital Coding Companion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .pet-container {
+            padding: 40px;
+            text-align: center;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            position: relative;
+        }
+
+        .pet {
+            font-size: 8rem;
+            margin: 20px 0;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+            filter: drop-shadow(0 10px 20px rgba(0,0,0,0.2));
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .pet-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4);
+            border-radius: 4px;
+            transition: width 0.3s ease;
+        }
+
+        .actions {
+            padding: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .action-button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            justify-content: center;
+        }
+
+        .action-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .pet-info {
+            padding: 20px 30px;
+            background: #fff;
+            border-top: 2px solid #f0f0f0;
+            text-align: center;
+        }
+
+        .pet-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .pet-stage {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .close {
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #999;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-group input, .input-group select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 100%;
+            margin-top: 15px;
+        }
+
+        .achievements {
+            padding: 20px 30px;
+            background: #f8f9fa;
+        }
+
+        .achievement {
+            display: inline-block;
+            background: #ffd700;
+            padding: 5px 10px;
+            border-radius: 15px;
+            margin: 5px;
+            font-size: 0.8rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 CodePet</h1>
+            <p>Your Digital Coding Companion</p>
+        </div>
+
+        <div class="pet-container">
+            <div class="pet" id="petEmoji">🥚</div>
+            <div class="pet-info">
+                <div class="pet-name" id="petName">Codeling</div>
+                <div class="pet-stage" id="petStage">Egg Stage</div>
+            </div>
+        </div>
+
+        <div class="pet-stats">
+            <div class="stat-card">
+                <div class="stat-label">Experience Points</div>
+                <div class="stat-value" id="xpValue">0</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="xpProgress" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Total Commits</div>
+                <div class="stat-value" id="commitsValue">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Coding Days</div>
+                <div class="stat-value" id="daysValue">0</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Languages Known</div>
+                <div class="stat-value" id="languagesValue">0</div>
+            </div>
+        </div>
+
+        <div class="achievements" id="achievementsSection" style="display: none;">
+            <h3>🏆 Achievements</h3>
+            <div id="achievementsList"></div>
+        </div>
+
+        <div class="actions">
+            <button class="action-button" onclick="openModal('commitModal')">
+                💾 Log Commit
+            </button>
+            <button class="action-button" onclick="openModal('projectModal')">
+                🎯 Complete Project
+            </button>
+            <button class="action-button" onclick="openModal('languageModal')">
+                📚 Learn Language
+            </button>
+            <button class="action-button" onclick="feedPet()">
+                🍎 Feed Pet
+            </button>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="commitModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('commitModal')">&times;</span>
+            <h3>Log a Commit</h3>
+            <div class="input-group">
+                <label>Lines of Code:</label>
+                <input type="number" id="linesOfCode" min="1" value="10">
+            </div>
+            <div class="input-group">
+                <label>Commit Message:</label>
+                <input type="text" id="commitMessage" placeholder="What did you build?">
+            </div>
+            <button class="submit-btn" onclick="logCommit()">Add Commit</button>
+        </div>
+    </div>
+
+    <div id="projectModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('projectModal')">&times;</span>
+            <h3>Complete a Project</h3>
+            <div class="input-group">
+                <label>Project Type:</label>
+                <select id="projectType">
+                    <option value="small">Small Project (+50 XP)</option>
+                    <option value="medium">Medium Project (+150 XP)</option>
+                    <option value="large">Large Project (+300 XP)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label>Project Name:</label>
+                <input type="text" id="projectName" placeholder="My awesome project">
+            </div>
+            <button class="submit-btn" onclick="completeProject()">Complete Project</button>
+        </div>
+    </div>
+
+    <div id="languageModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('languageModal')">&times;</span>
+            <h3>Learn a New Language</h3>
+            <div class="input-group">
+                <label>Programming Language:</label>
+                <input type="text" id="newLanguage" placeholder="e.g., Python, JavaScript, Rust">
+            </div>
+            <button class="submit-btn" onclick="learnLanguage()">Add Language</button>
+        </div>
+    </div>
+
+    <script>
+        // Pet data structure
+        let petData = {
+            xp: 0,
+            level: 1,
+            commits: 0,
+            projects: 0,
+            languages: new Set(),
+            codingDays: new Set(),
+            achievements: new Set(),
+            lastFeed: null,
+            happiness: 100
+        };
+
+        // Pet evolution stages
+        const petStages = [
+            { level: 1, emoji: '🥚', name: 'Codeling', stage: 'Egg Stage', xpNeeded: 100 },
+            { level: 2, emoji: '🐣', name: 'Debugling', stage: 'Hatchling', xpNeeded: 250 },
+            { level: 3, emoji: '🐛', name: 'Bugsy', stage: 'Bug Hunter', xpNeeded: 500 },
+            { level: 4, emoji: '🦋', name: 'Synthia', stage: 'Code Butterfly', xpNeeded: 1000 },
+            { level: 5, emoji: '🚀', name: 'Rocket', stage: 'Full Stack Legend', xpNeeded: Infinity }
+        ];
+
+        // Achievements system
+        const achievements = {
+            'first_commit': { name: '🎉 First Commit', desc: 'Made your first commit!' },
+            'early_bird': { name: '🌅 Early Bird', desc: 'Coded for 7 consecutive days!' },
+            'polyglot': { name: '🗣️ Polyglot', desc: 'Learned 5 programming languages!' },
+            'project_master': { name: '🏗️ Project Master', desc: 'Completed 10 projects!' },
+            'commit_machine': { name: '⚡ Commit Machine', desc: 'Made 100 commits!' },
+            'language_explorer': { name: '🌍 Language Explorer', desc: 'Learned your first language!' }
+        };
+
+        // Load saved data
+        function loadPetData() {
+            const saved = localStorage.getItem('codePetData');
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                petData = {
+                    ...petData,
+                    ...parsed,
+                    languages: new Set(parsed.languages),
+                    codingDays: new Set(parsed.codingDays),
+                    achievements: new Set(parsed.achievements)
+                };
+            }
+            updateDisplay();
+        }
+
+        // Save pet data
+        function savePetData() {
+            const toSave = {
+                ...petData,
+                languages: Array.from(petData.languages),
+                codingDays: Array.from(petData.codingDays),
+                achievements: Array.from(petData.achievements)
+            };
+            localStorage.setItem('codePetData', JSON.stringify(toSave));
+        }
+
+        // Update pet display
+        function updateDisplay() {
+            const currentStage = getCurrentStage();
+            
+            document.getElementById('petEmoji').textContent = currentStage.emoji;
+            document.getElementById('petName').textContent = currentStage.name;
+            document.getElementById('petStage').textContent = currentStage.stage;
+            
+            document.getElementById('xpValue').textContent = petData.xp;
+            document.getElementById('commitsValue').textContent = petData.commits;
+            document.getElementById('daysValue').textContent = petData.codingDays.size;
+            document.getElementById('languagesValue').textContent = petData.languages.size;
+            
+            // Update XP progress bar
+            const nextStage = petStages.find(stage => stage.level > petData.level);
+            if (nextStage) {
+                const prevStage = petStages.find(stage => stage.level === petData.level);
+                const progress = ((petData.xp - (prevStage ? prevStage.xpNeeded : 0)) / 
+                                (nextStage.xpNeeded - (prevStage ? prevStage.xpNeeded : 0))) * 100;
+                document.getElementById('xpProgress').style.width = Math.min(progress, 100) + '%';
+            } else {
+                document.getElementById('xpProgress').style.width = '100%';
+            }
+
+            // Show achievements
+            if (petData.achievements.size > 0) {
+                document.getElementById('achievementsSection').style.display = 'block';
+                const achievementsList = document.getElementById('achievementsList');
+                achievementsList.innerHTML = '';
+                petData.achievements.forEach(achievementId => {
+                    const achievement = achievements[achievementId];
+                    if (achievement) {
+                        const div = document.createElement('div');
+                        div.className = 'achievement';
+                        div.textContent = achievement.name;
+                        div.title = achievement.desc;
+                        achievementsList.appendChild(div);
+                    }
+                });
+            }
+        }
+
+        // Get current pet stage
+        function getCurrentStage() {
+            return petStages.find(stage => petData.level === stage.level) || petStages[0];
+        }
+
+        // Add XP and check for level up
+        function addXP(amount) {
+            petData.xp += amount;
+            checkLevelUp();
+            updateDisplay();
+            savePetData();
+        }
+
+        // Check if pet should level up
+        function checkLevelUp() {
+            const nextStage = petStages.find(stage => stage.level > petData.level);
+            if (nextStage && petData.xp >= nextStage.xpNeeded) {
+                petData.level = nextStage.level;
+                showNotification(`🎉 ${nextStage.name} evolved to ${nextStage.stage}!`);
+            }
+        }
+
+        // Log a commit
+        function logCommit() {
+            const lines = parseInt(document.getElementById('linesOfCode').value) || 10;
+            const message = document.getElementById('commitMessage').value;
+            
+            const xpGain = Math.max(1, Math.floor(lines / 5)); // 1 XP per 5 lines
+            petData.commits++;
+            
+            // Add today to coding days
+            const today = new Date().toDateString();
+            petData.codingDays.add(today);
+            
+            addXP(xpGain);
+            checkAchievements();
+            
+            closeModal('commitModal');
+            showNotification(`Great commit! +${xpGain} XP`);
+            
+            // Reset form
+            document.getElementById('linesOfCode').value = '10';
+            document.getElementById('commitMessage').value = '';
+        }
+
+        // Complete a project
+        function completeProject() {
+            const projectType = document.getElementById('projectType').value;
+            const projectName = document.getElementById('projectName').value;
+            
+            const xpValues = { small: 50, medium: 150, large: 300 };
+            const xpGain = xpValues[projectType];
+            
+            petData.projects++;
+            addXP(xpGain);
+            checkAchievements();
+            
+            closeModal('projectModal');
+            showNotification(`Project completed! +${xpGain} XP`);
+            
+            document.getElementById('projectName').value = '';
+        }
+
+        // Learn a new language
+        function learnLanguage() {
+            const language = document.getElementById('newLanguage').value.trim();
+            if (language && !petData.languages.has(language.toLowerCase())) {
+                petData.languages.add(language.toLowerCase());
+                addXP(75);
+                checkAchievements();
+                closeModal('languageModal');
+                showNotification(`Learned ${language}! +75 XP`);
+            } else {
+                alert('Please enter a new language!');
+            }
+            document.getElementById('newLanguage').value = '';
+        }
+
+        // Feed the pet
+        function feedPet() {
+            const now = Date.now();
+            if (!petData.lastFeed || now - petData.lastFeed > 60000) { // 1 minute cooldown
+                petData.happiness = Math.min(100, petData.happiness + 10);
+                petData.lastFeed = now;
+                addXP(5);
+                showNotification('Your pet feels loved! +5 XP');
+            } else {
+                showNotification('Your pet is still full!');
+            }
+        }
+
+        // Check for new achievements
+        function checkAchievements() {
+            if (petData.commits === 1 && !petData.achievements.has('first_commit')) {
+                petData.achievements.add('first_commit');
+                showNotification('🎉 Achievement: First Commit!');
+            }
+            
+            if (petData.languages.size === 1 && !petData.achievements.has('language_explorer')) {
+                petData.achievements.add('language_explorer');
+                showNotification('🌍 Achievement: Language Explorer!');
+            }
+            
+            if (petData.languages.size >= 5 && !petData.achievements.has('polyglot')) {
+                petData.achievements.add('polyglot');
+                showNotification('🗣️ Achievement: Polyglot!');
+            }
+            
+            if (petData.projects >= 10 && !petData.achievements.has('project_master')) {
+                petData.achievements.add('project_master');
+                showNotification('🏗️ Achievement: Project Master!');
+            }
+            
+            if (petData.commits >= 100 && !petData.achievements.has('commit_machine')) {
+                petData.achievements.add('commit_machine');
+                showNotification('⚡ Achievement: Commit Machine!');
+            }
+        }
+
+        // Modal functions
+        function openModal(modalId) {
+            document.getElementById(modalId).style.display = 'block';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+
+        // Show notification
+        function showNotification(message) {
+            // Simple alert for now - could be enhanced with custom notifications
+            alert(message);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target.classList.contains('modal')) {
+                event.target.style.display = 'none';
+            }
+        }
+
+        // Initialize the app
+        loadPetData();
+    </script>
+</body>
+</html>
